@@ -1,115 +1,118 @@
 import { useState } from 'react';
-import { AlertCircle, Mail, Lock, Github, Facebook, Twitter } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Link } from "react-router-dom";
+import { GraduationCap, BookOpen, Users, Settings } from 'lucide-react';
 
-const LoginForm = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+const roles = [
+  {
+    id: 'student',
+    name: 'Student',
+    persona: 'Liam O\'Brien',
+    description: 'Year 4 Seminarian - Take assessments, view reports, track growth',
+    icon: GraduationCap,
+    route: '/student-dashboard',
+    color: 'bg-blue-500'
+  },
+  {
+    id: 'faculty',
+    name: 'Faculty',
+    persona: 'Dr. Sarah Chen',
+    description: 'Systematic Theology Professor - Create assessments, review results',
+    icon: BookOpen,
+    route: '/faculty-dashboard',
+    color: 'bg-purple-500'
+  },
+  {
+    id: 'advisor',
+    name: 'Formation Advisor',
+    persona: 'Fr. Michael Torres',
+    description: 'Oversee advisees, manage growth plans, track progress',
+    icon: Users,
+    route: '/advisor-dashboard',
+    color: 'bg-green-500'
+  },
+  {
+    id: 'administrator',
+    name: 'Administrator',
+    persona: 'Dr. Patricia Williams',
+    description: 'System admin - Analytics, user management, system configuration',
+    icon: Settings,
+    route: '/admin-dashboard',
+    color: 'bg-amber-500'
+  }
+];
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setError('Please fill in all fields');
-    } else {
-      setError('');
-      console.log('Login attempted:', { email, password });
-      // Here you would typically handle the login logic
-      alert(`Login attempted: ${email}, ${password}`);
-    }
-  };
+export default function RoleSelection() {
+  const navigate = useNavigate();
+  const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
-  const handleSocialLogin = (platform: string) => {
-    console.log(`${platform} login attempted`);
-    // Here you would typically handle the social login logic
-    alert(`${platform} login attempted`);
+  const handleRoleSelect = (route: string) => {
+    navigate(route);
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-center">Demo Login Component</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Button type="submit" className="w-full">Log In</Button>
-          </form>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-6xl">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold text-slate-900 mb-4">
+            Precision Learning OS
+          </h1>
+          <p className="text-xl text-slate-600">
+            Seminary Education Platform - Role Selection Demo
+          </p>
+        </div>
 
-          {error && (
-            <Alert variant="destructive" className="mt-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {roles.map((role) => {
+            const Icon = role.icon;
+            return (
+              <Card
+                key={role.id}
+                className={`cursor-pointer transition-all hover:shadow-lg border-2 ${
+                  selectedRole === role.id ? 'border-primary' : 'border-transparent'
+                }`}
+                onClick={() => setSelectedRole(role.id)}
+              >
+                <CardHeader>
+                  <div className={`w-16 h-16 ${role.color} rounded-lg flex items-center justify-center mb-4`}>
+                    <Icon className="h-8 w-8 text-white" />
+                  </div>
+                  <CardTitle className="text-2xl">{role.name}</CardTitle>
+                  <CardDescription className="text-sm font-semibold text-primary">
+                    {role.persona}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-600 mb-6">
+                    {role.description}
+                  </p>
+                  <Button
+                    className="w-full"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRoleSelect(role.route);
+                    }}
+                  >
+                    Enter as {role.name}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
 
-          <div className="relative mt-6">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 mt-6">
-            <Button variant="outline" className="w-full flex items-center justify-center gap-2" onClick={() => handleSocialLogin('Github')}>
-              <Github className="h-5 w-5" />
-              GitHub
-            </Button>
-            <Button variant="outline" className="w-full flex items-center justify-center gap-2" onClick={() => handleSocialLogin('Facebook')}>
-              <Facebook className="h-5 w-5" />
-              Facebook
-            </Button>
-            <Button variant="outline" className="w-full flex items-center justify-center gap-2" onClick={() => handleSocialLogin('Twitter')}>
-              <Twitter className="h-5 w-5" />
-              Twitter
-            </Button>
-          </div>
-
-          <div className="text-center text-sm mt-6">
-            Don't have an account?{' '}
-            <Link to="signup" className="text-primary hover:underline font-bold">
-              Sign up
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+        <div className="mt-12 text-center">
+          <Card className="bg-slate-50 border-slate-200">
+            <CardContent className="pt-6">
+              <p className="text-sm text-slate-600">
+                <strong>Demo Purpose:</strong> This prototype showcases the app flow and features for each user role.
+                Select a role above to explore the respective dashboard and key features.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default LoginForm;
+}
