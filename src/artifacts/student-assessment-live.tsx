@@ -104,6 +104,7 @@ export default function StudentAssessmentLive() {
   // Current answer for the current question
   const currentQuestion = questions[currentQuestionIndex];
   const [currentAnswer, setCurrentAnswer] = useState<any>(null);
+  const [videoEvaluationReady, setVideoEvaluationReady] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
 
   // For multi-select
@@ -664,6 +665,10 @@ export default function StudentAssessmentLive() {
                   facultyVideoUrl={currentQuestion.videoPromptUrl}
                   timeLimit={180}
                   maxAttempts={3}
+                  onEvaluationComplete={() => {
+                    console.log('[ASSESSMENT] Video evaluation ready');
+                    setVideoEvaluationReady(true);
+                  }}
                   onComplete={(attempts) => {
                     console.log('[ASSESSMENT] Video upload complete, attempts:', attempts.length);
                     const uploaded = attempts.find(a => a.videoUrl);
@@ -765,11 +770,17 @@ export default function StudentAssessmentLive() {
                     </Button>
 
                     <div className="flex gap-2">
-                      {currentAnswer && !isLastQuestion && (() => {
+                      {currentAnswer && !videoEvaluationReady && (
+                        <Button disabled variant="outline">
+                          Waiting for AI evaluation…
+                        </Button>
+                      )}
+                      {currentAnswer && videoEvaluationReady && !isLastQuestion && (() => {
                         console.log('[NAVIGATION] Rendering Next Question button');
                         return (
                           <Button onClick={() => {
                             console.log('[NAVIGATION] Next Question clicked');
+                            setVideoEvaluationReady(false);
                             nextQuestion();
                             setShowFeedback(false);
                           }}>
@@ -778,7 +789,7 @@ export default function StudentAssessmentLive() {
                           </Button>
                         );
                       })()}
-                    {currentAnswer && isLastQuestion && (
+                    {currentAnswer && videoEvaluationReady && isLastQuestion && (
                       <Button
                         onClick={handleFinalSubmit}
                         disabled={submitAssessmentMutation.isPending}
