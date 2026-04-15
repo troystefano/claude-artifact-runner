@@ -388,6 +388,120 @@ export default function AdminDashboard() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Section Comparison */}
+            <Card className="border-2 shadow-lg">
+              <CardHeader>
+                <CardTitle className="text-2xl font-bold">Course Section Comparison</CardTitle>
+                <CardDescription className="text-base">Performance disparities across course sections and instructors</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b-2">
+                        <th className="text-left py-3 px-3 font-semibold">Course</th>
+                        <th className="text-left py-3 px-3 font-semibold">Section</th>
+                        <th className="text-left py-3 px-3 font-semibold">Instructor</th>
+                        <th className="text-center py-3 px-3 font-semibold">Avg Score</th>
+                        <th className="text-center py-3 px-3 font-semibold">Benchmark Met</th>
+                        <th className="text-center py-3 px-3 font-semibold">Disparity</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { course: 'MTHY 500 - Systematics I', section: 'English', instructor: 'Dr. Chen', avg: 86, benchmarkMet: '78%', disparity: null },
+                        { course: 'MTHY 500 - Systematics I', section: 'Spanish', instructor: 'Dr. Rodriguez', avg: 74, benchmarkMet: '54%', disparity: -12 },
+                        { course: 'MTHY 541 - Moral Theology', section: 'A (MWF)', instructor: 'Dr. Stefano', avg: 82, benchmarkMet: '68%', disparity: null },
+                        { course: 'MTHY 541 - Moral Theology', section: 'B (TTh)', instructor: 'Dr. Stefano', avg: 79, benchmarkMet: '62%', disparity: -3 },
+                        { course: 'MBIB 621 - Old Testament', section: 'Single', instructor: 'Dr. Martinez', avg: 78, benchmarkMet: '55%', disparity: null },
+                      ].map((row, i) => (
+                        <tr key={i} className={`border-b ${row.disparity && Math.abs(row.disparity) >= 10 ? 'bg-red-50' : 'hover:bg-slate-50'}`}>
+                          <td className="py-3 px-3 font-medium">{row.course}</td>
+                          <td className="py-3 px-3">{row.section}</td>
+                          <td className="py-3 px-3">{row.instructor}</td>
+                          <td className="py-3 px-3 text-center">
+                            <span className={`font-bold ${row.avg >= 85 ? 'text-emerald-600' : row.avg >= 80 ? 'text-blue-600' : 'text-amber-600'}`}>{row.avg}%</span>
+                          </td>
+                          <td className="py-3 px-3 text-center">{row.benchmarkMet}</td>
+                          <td className="py-3 px-3 text-center">
+                            {row.disparity !== null ? (
+                              <Badge className={Math.abs(row.disparity) >= 10 ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}>
+                                {row.disparity > 0 ? '+' : ''}{row.disparity}%
+                              </Badge>
+                            ) : (
+                              <span className="text-xs text-slate-400">Reference</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 text-red-600 mt-0.5 shrink-0" />
+                  <p className="text-sm text-red-800"><strong>Disparity Alert:</strong> Spanish-section Systematics I scores 12% lower than English section despite similar comprehension levels. Linguistic triage data suggests this is a pedagogy gap, not a student capability issue. Recommend faculty meeting with Dr. Rodriguez.</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Curriculum Gaps & Intervention Effectiveness */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="border-2 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-bold">Curriculum Gap Detection</CardTitle>
+                  <CardDescription>Concepts consistently challenging across cohorts</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {[
+                    { concept: 'Communicatio Idiomatum', area: 'Christology', cohorts: '3 consecutive', severity: 'high', pct: '38%' },
+                    { concept: 'Natural Law Theory Application', area: 'Moral Theology', cohorts: '2 consecutive', severity: 'medium', pct: '45%' },
+                    { concept: 'Pneumatological Ecclesiology', area: 'Ecclesiology', cohorts: '2 consecutive', severity: 'medium', pct: '52%' },
+                    { concept: 'OT Historical-Critical Method', area: 'Scripture', cohorts: '4 consecutive', severity: 'high', pct: '41%' },
+                  ].map((gap, i) => (
+                    <div key={i} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-slate-50">
+                      <div className={`w-2 h-8 rounded-full ${gap.severity === 'high' ? 'bg-red-400' : 'bg-amber-400'}`} />
+                      <div className="flex-1">
+                        <div className="font-medium text-sm">{gap.concept}</div>
+                        <div className="text-xs text-slate-500">{gap.area} · {gap.cohorts} cohorts</div>
+                      </div>
+                      <Badge variant="outline" className="text-xs">{gap.pct} mastery</Badge>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card className="border-2 shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-lg font-bold">Intervention Effectiveness</CardTitle>
+                  <CardDescription>Which remediation approaches produce best results</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {[
+                    { type: 'Practice-Based Exercises', improvement: 19, n: 47, color: 'bg-emerald-500' },
+                    { type: 'Peer Discussion Groups', improvement: 14, n: 32, color: 'bg-blue-500' },
+                    { type: 'Faculty Consultation', improvement: 12, n: 28, color: 'bg-purple-500' },
+                    { type: 'Reading Assignments', improvement: 8, n: 56, color: 'bg-amber-500' },
+                    { type: 'Video Review', improvement: 6, n: 19, color: 'bg-slate-400' },
+                  ].map((int, i) => (
+                    <div key={i} className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-medium">{int.type}</span>
+                        <span className="text-xs text-slate-500">n={int.n}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden">
+                          <div className={`h-full ${int.color} rounded-full flex items-center justify-end pr-2`} style={{ width: `${(int.improvement / 20) * 100}%` }}>
+                            <span className="text-xs font-bold text-white">+{int.improvement}%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs text-slate-500 mt-2">Average improvement in assessment scores after completing each intervention type. Practice-based exercises show 2.4x the improvement of reading assignments.</p>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Students Management Tab */}

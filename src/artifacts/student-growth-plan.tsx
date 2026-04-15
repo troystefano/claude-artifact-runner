@@ -14,7 +14,9 @@ import {
   TrendingUp,
   Calendar,
   FileText,
-  Edit
+  Edit,
+  Sparkles,
+  ExternalLink
 } from 'lucide-react';
 
 const growthPlanData = {
@@ -70,6 +72,66 @@ const growthPlanData = {
       description: '2-3 page reflection integrating assessment feedback with personal insights.',
       assignedBy: 'Fr. Michael Torres',
       progress: 100
+    },
+    {
+      id: 5,
+      title: 'AI Conversational Review: Hypostatic Union',
+      category: 'AI-Powered Learning',
+      status: 'in-progress',
+      priority: 'medium',
+      dueDate: '2024-11-22',
+      description: 'Socratic dialogue with AI tutor probing understanding of the hypostatic union and coaching pastoral articulation.',
+      assignedBy: 'AI Learning System',
+      progress: 30,
+      route: '/ai-conversational-review'
+    },
+    {
+      id: 6,
+      title: 'Adaptive Flashcards: Christology',
+      category: 'AI-Powered Learning',
+      status: 'in-progress',
+      priority: 'medium',
+      dueDate: '2024-12-01',
+      description: 'Spaced repetition flashcards covering Chalcedonian Christology, heresies, councils, and pastoral articulation.',
+      assignedBy: 'AI Learning System',
+      progress: 45,
+      route: '/ai-flashcards'
+    },
+    {
+      id: 7,
+      title: 'Audio Briefing: Hypostatic Union Deep Dive',
+      category: 'AI-Powered Learning',
+      status: 'pending',
+      priority: 'low',
+      dueDate: '2024-11-30',
+      description: 'AI-generated audio review of Chalcedonian Christology with pastoral articulation coaching (8 min).',
+      assignedBy: 'AI Learning System',
+      progress: 0,
+      route: '/ai-audio-briefing'
+    },
+    {
+      id: 8,
+      title: 'Interactive Case Study: Parking Lot Question',
+      category: 'AI-Powered Learning',
+      status: 'pending',
+      priority: 'medium',
+      dueDate: '2024-11-28',
+      description: 'Branching pastoral scenario — navigate a parishioner\'s question about the Incarnation with AI feedback.',
+      assignedBy: 'AI Learning System',
+      progress: 0,
+      route: '/ai-case-study'
+    },
+    {
+      id: 9,
+      title: 'Voice Pastoral Encounter: Practice Teaching',
+      category: 'AI-Powered Learning',
+      status: 'pending',
+      priority: 'high',
+      dueDate: '2024-12-05',
+      description: 'Live voice conversation with AI audience members across 8 topics — practice teaching theology to parish groups, campus ministry, and RCIA with real-time formative assessment.',
+      assignedBy: 'AI Learning System',
+      progress: 0,
+      route: '/ai-pastoral-encounter'
     }
   ],
   milestones: [
@@ -126,6 +188,8 @@ export default function StudentGrowthPlan() {
         return 'bg-purple-100 text-purple-800 border-purple-300';
       case 'Academic Review':
         return 'bg-amber-100 text-amber-800 border-amber-300';
+      case 'AI-Powered Learning':
+        return 'bg-indigo-100 text-indigo-800 border-indigo-300';
       default:
         return 'bg-slate-100 text-slate-800 border-slate-300';
     }
@@ -242,12 +306,18 @@ export default function StudentGrowthPlan() {
                   </h3>
                   <div className="space-y-4">
                     {filtered.map((intervention) => (
-                      <Card key={intervention.id} className="border-2 hover:shadow-lg transition-all">
+                      <Card key={intervention.id} className={`border-2 hover:shadow-lg transition-all ${intervention.category === 'AI-Powered Learning' ? 'border-indigo-200 bg-gradient-to-r from-indigo-50/50 to-purple-50/50' : ''}`}>
                         <CardHeader className="pb-3">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <div className="flex items-center gap-3 mb-2">
                                 <CardTitle className="text-xl">{intervention.title}</CardTitle>
+                                {intervention.category === 'AI-Powered Learning' && (
+                                  <Badge className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-0">
+                                    <Sparkles className="h-3 w-3 mr-1" />
+                                    AI
+                                  </Badge>
+                                )}
                                 {intervention.priority === 'high' && (
                                   <Badge className="bg-red-100 text-red-800 border-red-300">High Priority</Badge>
                                 )}
@@ -256,13 +326,23 @@ export default function StudentGrowthPlan() {
                                 {intervention.description}
                               </CardDescription>
                             </div>
+                            {(intervention as any).route && (
+                              <Button
+                                size="sm"
+                                onClick={() => navigate((intervention as any).route)}
+                                className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white ml-4"
+                              >
+                                <ExternalLink className="h-4 w-4 mr-1" />
+                                Launch
+                              </Button>
+                            )}
                           </div>
                         </CardHeader>
                         <CardContent>
                           <div className="space-y-4">
                             <div className="flex items-center gap-4 flex-wrap">
                               <Badge className={getCategoryColor(intervention.category)} variant="outline">
-                                {intervention.category}
+                                {intervention.category === 'AI-Powered Learning' ? <><Sparkles className="h-3 w-3 mr-1 inline" />{intervention.category}</> : intervention.category}
                               </Badge>
                               <div className="flex items-center gap-2 text-slate-600">
                                 <Clock className="h-4 w-4" />

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { AICompanionCard } from '@/components/AICompanionCard';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -14,29 +15,14 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
-  ArrowRight
+  ArrowRight,
+  PlayCircle,
+  Trophy,
+  Sparkles
 } from 'lucide-react';
+import { useAssessments } from '@/hooks/useAssessment';
 
-// Mock data for student dashboard
-const pendingAssessments = [
-  {
-    id: 1,
-    title: 'Systematic Theology - Christology',
-    dueDate: '2024-11-15',
-    progress: 40,
-    type: 'Video + Objective',
-    status: 'in-progress'
-  },
-  {
-    id: 2,
-    title: 'Pastoral Care - Crisis Counseling',
-    dueDate: '2024-11-20',
-    progress: 0,
-    type: 'Video + Objective',
-    status: 'pending'
-  }
-];
-
+// Mock data for reports (will connect to API in next phase)
 const recentReports = [
   {
     id: 1,
@@ -73,6 +59,53 @@ const growthPlan = {
 export default function StudentDashboard() {
   const navigate = useNavigate();
 
+  // Fetch real assessments from API
+  const { data: assessments, isLoading, isError } = useAssessments();
+
+  // Transform API data to match existing UI structure, deduplicating by title
+  // (backend has duplicate seed entries with same title but different IDs)
+  const liveAssessments = (assessments || [])
+    .filter((assessment, index, self) =>
+      index === self.findIndex(a => a.title === assessment.title)
+    )
+    .map(assessment => {
+      // settings may come as a JSON string from the API
+      const settings = typeof assessment.settings === 'string'
+        ? JSON.parse(assessment.settings)
+        : assessment.settings;
+      return {
+        id: assessment.id,
+        title: assessment.title,
+        dueDate: '2024-11-20',
+        progress: 0,
+        type: settings?.requireVideo ? 'Video + Objective' : 'Objective',
+        status: 'pending' as const
+      };
+    });
+
+  // Fallback assessment for demo when backend is unavailable
+  const fallbackAssessments = liveAssessments.length === 0 ? [{
+    id: 'cmhnvys490000g5v65g5lioqr',
+    title: 'MTHY 515: Trinity and Christology - Midterm Assessment',
+    dueDate: '2024-11-20',
+    progress: 0,
+    type: 'Video + Objective',
+    status: 'pending' as const
+  }] : [];
+
+  const pendingAssessments = liveAssessments.length > 0 ? liveAssessments : fallbackAssessments;
+
+  if (isLoading && !isError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2">Loading Dashboard...</h2>
+          <Progress value={33} className="w-64" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       {/* Header */}
@@ -88,14 +121,27 @@ export default function StudentDashboard() {
                 <p className="text-lg text-slate-600">Welcome back, Liam O'Brien</p>
               </div>
             </div>
-            <Badge variant="outline" className="bg-blue-600 text-white border-blue-700 px-4 py-2 text-base">
-              Year 4 Seminarian
-            </Badge>
+            <div className="flex flex-col items-end gap-1">
+              <Badge variant="outline" className="bg-blue-600 text-white border-blue-700 px-4 py-2 text-base">
+                Configuration II
+              </Badge>
+              <span className="text-xs text-slate-500">Year 4 · Stage benchmark: 80%</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* AI Formation Companion */}
+        <AICompanionCard
+          greeting="Good evening, Liam. Your Christology reading is due in 3 days and you're 60% through — you're on pace."
+          insights={[
+            { text: 'Your communication scores have been climbing steadily (+4% this cycle). Consider recording a practice video this week to maintain momentum.', type: 'action' },
+            { text: 'Students who completed the Christology deep-dive improved their scores by an average of 12% on the next assessment.', type: 'insight' },
+            { text: 'You\'ve met 2 of 3 SLO benchmarks — you\'re closer to meeting all three than you might think. SLO-3 is at 84%, just 1% from the stage benchmark.', type: 'encouragement' },
+          ]}
+        />
+
         {/* Quick Stats */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
           <Card className="border-2 border-blue-200 shadow-lg hover:shadow-xl transition-shadow bg-gradient-to-br from-blue-50 to-white">
@@ -143,10 +189,14 @@ export default function StudentDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="assessments" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 h-14">
+          <TabsList className="grid w-full grid-cols-5 h-14">
             <TabsTrigger value="assessments" className="text-base">
               <ClipboardList className="h-5 w-5 mr-2" />
               Assessments
+            </TabsTrigger>
+            <TabsTrigger value="practice" className="text-base">
+              <PlayCircle className="h-5 w-5 mr-2" />
+              Practice
             </TabsTrigger>
             <TabsTrigger value="reports" className="text-base">
               <FileText className="h-5 w-5 mr-2" />
@@ -174,15 +224,13 @@ export default function StudentDashboard() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <CardTitle className="text-2xl font-bold text-slate-900 mb-2">{assessment.title}</CardTitle>
-                      <CardDescription className="mt-2">
-                        <div className="flex items-center gap-4 mt-2">
-                          <span className="flex items-center gap-2 text-base">
-                            <Clock className="h-5 w-5" />
-                            Due: {new Date(assessment.dueDate).toLocaleDateString()}
-                          </span>
-                          <Badge variant="secondary" className="text-sm px-3 py-1">{assessment.type}</Badge>
-                        </div>
-                      </CardDescription>
+                      <div className="mt-2 flex items-center gap-4 text-muted-foreground">
+                        <span className="flex items-center gap-2 text-base">
+                          <Clock className="h-5 w-5" />
+                          Due: {new Date(assessment.dueDate).toLocaleDateString()}
+                        </span>
+                        <Badge variant="secondary" className="text-sm px-3 py-1">{assessment.type}</Badge>
+                      </div>
                     </div>
                     {assessment.status === 'in-progress' ? (
                       <Badge className="bg-amber-500 text-white border-amber-600 px-3 py-1 text-sm">
@@ -205,7 +253,7 @@ export default function StudentDashboard() {
                   )}
                   <Button
                     className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
-                    onClick={() => navigate('/student-assessment')}
+                    onClick={() => navigate('/student-assessment-live')}
                   >
                     {assessment.progress > 0 ? 'Continue Assessment' : 'Start Assessment'}
                     <ArrowRight className="h-5 w-5 ml-2" />
@@ -213,6 +261,65 @@ export default function StudentDashboard() {
                 </CardContent>
               </Card>
             ))}
+          </TabsContent>
+
+          {/* Practice Tab */}
+          <TabsContent value="practice" className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-900">Practice Mode</h2>
+            <Card className="border-2 border-emerald-200 bg-gradient-to-r from-emerald-50/50 to-teal-50/30">
+              <CardContent className="pt-6 pb-6">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-14 h-14 rounded-xl bg-emerald-500 flex items-center justify-center">
+                    <PlayCircle className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-emerald-900">Build Confidence Before Your Assessment</h3>
+                    <p className="text-sm text-emerald-700">Practice pastoral scenarios and knowledge checks with immediate feedback — no grades recorded.</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-4 mb-5">
+                  <div className="text-center p-3 bg-white rounded-lg border border-emerald-200">
+                    <div className="text-2xl font-bold text-emerald-700">7</div>
+                    <div className="text-xs text-slate-500">Sessions completed</div>
+                  </div>
+                  <div className="text-center p-3 bg-white rounded-lg border border-emerald-200">
+                    <div className="text-2xl font-bold text-emerald-700">82%</div>
+                    <div className="text-xs text-slate-500">Practice accuracy</div>
+                  </div>
+                  <div className="text-center p-3 bg-white rounded-lg border border-emerald-200">
+                    <div className="text-2xl font-bold text-emerald-700">+12%</div>
+                    <div className="text-xs text-slate-500">Improvement from practice</div>
+                  </div>
+                </div>
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-lg py-6" onClick={() => navigate('/student-practice')}>
+                  <Sparkles className="h-5 w-5 mr-2" />
+                  Start Practice Session
+                </Button>
+              </CardContent>
+            </Card>
+
+            <h3 className="text-lg font-semibold text-slate-800 mt-6">Available Practice Topics</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {[
+                { topic: 'Christology', questions: 12, lastPracticed: '2 days ago', accuracy: '85%' },
+                { topic: 'Moral Theology', questions: 8, lastPracticed: '1 week ago', accuracy: '71%' },
+                { topic: 'Ecclesiology', questions: 10, lastPracticed: '3 days ago', accuracy: '88%' },
+                { topic: 'Pastoral Scenarios', questions: 15, lastPracticed: 'Never', accuracy: '—' },
+              ].map((t) => (
+                <Card key={t.topic} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/student-practice')}>
+                  <CardContent className="pt-4 pb-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-semibold">{t.topic}</h4>
+                      <Badge variant="outline">{t.questions} questions</Badge>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                      <span>Last: {t.lastPracticed}</span>
+                      <span>Accuracy: {t.accuracy}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </TabsContent>
 
           {/* Reports Tab */}

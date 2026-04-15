@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AICompanionCard } from '@/components/AICompanionCard';
+import { MeetingPrepModal } from '@/components/MeetingPrepModal';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,7 +16,8 @@ import {
   MessageSquare,
   Calendar,
   FileText,
-  CheckCircle2
+  CheckCircle2,
+  ClipboardList
 } from 'lucide-react';
 
 const advisees = [
@@ -71,10 +75,17 @@ const upcomingMilestones = [
 
 export default function AdvisorDashboard() {
   const navigate = useNavigate();
+  const [meetingPrepAdvisee, setMeetingPrepAdvisee] = useState<typeof advisees[0] | null>(null);
+  const [meetingPrepOpen, setMeetingPrepOpen] = useState(false);
 
   const atRiskCount = advisees.filter(a => a.status === 'at-risk').length;
   const needsAttentionCount = advisees.filter(a => a.status === 'needs-attention').length;
   const onTrackCount = advisees.filter(a => a.status === 'on-track').length;
+
+  const openMeetingPrep = (advisee: typeof advisees[0]) => {
+    setMeetingPrepAdvisee(advisee);
+    setMeetingPrepOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -99,6 +110,17 @@ export default function AdvisorDashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* AI Formation Companion */}
+        <AICompanionCard
+          greeting="Good morning, Fr. Torres. You have meetings with David Rodriguez and Liam this week."
+          accentColor="from-green-50 via-emerald-50 to-teal-50"
+          insights={[
+            { text: 'David Rodriguez shows a pattern similar to 3 students last year who improved after switching from reading-based to practice-based interventions. His Content scores (72%) consistently exceed Communication (66%) — consider linguistic triage before continuing remediation.', type: 'insight' },
+            { text: 'Liam\'s Christology reading is 60% complete with 3 days until due — he\'s on pace. His communication trajectory shows steady improvement (+4% per cycle).', type: 'action' },
+            { text: 'Sarah Kim hasn\'t been contacted in 5 days — her communication clarity concern may benefit from a check-in this week.', type: 'action' },
+          ]}
+        />
+
         {/* Quick Stats */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
           <Card>
@@ -267,7 +289,11 @@ export default function AdvisorDashboard() {
                     </div>
                   )}
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
+                    <Button size="sm" onClick={() => openMeetingPrep(advisee)} className="bg-purple-600 hover:bg-purple-700 text-white">
+                      <ClipboardList className="h-4 w-4 mr-2" />
+                      Prepare Meeting
+                    </Button>
                     <Button size="sm" variant="outline">
                       <FileText className="h-4 w-4 mr-2" />
                       View Profile
@@ -393,6 +419,13 @@ export default function AdvisorDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Meeting Prep Modal */}
+      <MeetingPrepModal
+        advisee={meetingPrepAdvisee}
+        open={meetingPrepOpen}
+        onOpenChange={setMeetingPrepOpen}
+      />
     </div>
   );
 }

@@ -559,18 +559,63 @@ export default function StudentReport() {
           </CardContent>
         </Card>
 
+        {/* Gateway Criteria — Checked Before Performance */}
+        <Card className="mb-8 border-2 border-emerald-200 bg-gradient-to-r from-emerald-50/50 to-green-50/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center">
+                <CheckCircle2 className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-lg text-emerald-900">Gateway Criteria: PASS</CardTitle>
+                <CardDescription className="text-emerald-700">Non-negotiable orthodoxy requirements verified before performance scoring</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="flex items-center gap-2 p-3 bg-white rounded-lg border border-emerald-200">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <div>
+                  <div className="text-sm font-medium">Doctrinal Accuracy</div>
+                  <div className="text-xs text-slate-500">No errors in Church teaching detected</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-3 bg-white rounded-lg border border-emerald-200">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <div>
+                  <div className="text-sm font-medium">Orthodoxy</div>
+                  <div className="text-xs text-slate-500">All responses consistent with Magisterium</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-3 bg-white rounded-lg border border-emerald-200">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <div>
+                  <div className="text-sm font-medium">Sacramental Integrity</div>
+                  <div className="text-xs text-slate-500">No misrepresentation of sacramental theology</div>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-emerald-700 mt-3">Gateway criteria are binary (pass/concern). All gateway criteria must pass before performance dimensions are evaluated. If a concern is detected, the assessment is flagged for immediate faculty review.</p>
+          </CardContent>
+        </Card>
+
         {/* Multi-Dimensional Breakdown */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Multi-Dimensional Assessment</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Performance Assessment</h2>
           <div className="space-y-4">
             {dimensions.map((dim) => {
               const Icon = dim.icon;
-              // Determine rubric level and benchmark status
+              // Determine rubric level with stage-contextualized benchmarks
+              // Configuration II stage benchmark is 80% (lower than program-level 85%)
+              const stageBenchmark = 80; // Configuration II benchmark
+              const programBenchmark = 85;
               const getRubricLevel = (score: number) => {
                 if (score >= 90) return { level: 'Excellent', desc: 'Demonstrates outstanding mastery', color: 'text-green-700', bgColor: 'bg-green-50', benchmark: 'Above Benchmark' };
-                if (score >= 85) return { level: 'Good', desc: 'Meets program benchmark', color: 'text-blue-700', bgColor: 'bg-blue-50', benchmark: 'At Benchmark' };
-                if (score >= 75) return { level: 'Limited', desc: 'Approaching competency', color: 'text-amber-700', bgColor: 'bg-amber-50', benchmark: 'Below Benchmark' };
-                return { level: 'Below Standard', desc: 'Requires significant improvement', color: 'text-red-700', bgColor: 'bg-red-50', benchmark: 'Below Benchmark' };
+                if (score >= programBenchmark) return { level: 'Good', desc: 'Meets program benchmark', color: 'text-blue-700', bgColor: 'bg-blue-50', benchmark: 'At Program Benchmark' };
+                if (score >= stageBenchmark) return { level: 'Developing', desc: 'Meets stage benchmark, growing toward program level', color: 'text-cyan-700', bgColor: 'bg-cyan-50', benchmark: 'At Stage Benchmark' };
+                if (score >= 75) return { level: 'Limited', desc: 'Below stage benchmark — attention needed', color: 'text-amber-700', bgColor: 'bg-amber-50', benchmark: 'Below Stage Benchmark' };
+                return { level: 'Below Standard', desc: 'Requires significant improvement', color: 'text-red-700', bgColor: 'bg-red-50', benchmark: 'Below Stage Benchmark' };
               };
 
               const rubric = getRubricLevel(dim.score);
@@ -694,12 +739,23 @@ export default function StudentReport() {
                           </div>
                         </div>
 
-                        {/* Benchmark Explanation */}
+                        {/* Stage-Contextualized Benchmark Explanation */}
                         <div className="p-5 bg-slate-100 rounded-lg border-2 border-slate-300">
-                          <h4 className="font-bold text-base mb-2">What is the Benchmark?</h4>
-                          <p className="text-base text-slate-700">
-                            The program-level benchmark for this assessment dimension is <strong>85% or higher</strong>.
-                            This represents the level of proficiency expected of graduates from the MATS program. Scores at or above this threshold indicate that you have achieved the competency standard for this learning outcome.
+                          <h4 className="font-bold text-base mb-2">Stage-Contextualized Benchmarks</h4>
+                          <div className="grid grid-cols-2 gap-4 mb-3">
+                            <div className="p-3 bg-white rounded-lg border">
+                              <div className="text-xs text-slate-500 uppercase font-semibold">Your Stage</div>
+                              <div className="text-lg font-bold text-blue-700">Configuration II</div>
+                              <div className="text-sm text-slate-600">Stage benchmark: <strong>80%</strong></div>
+                            </div>
+                            <div className="p-3 bg-white rounded-lg border">
+                              <div className="text-xs text-slate-500 uppercase font-semibold">Program Level</div>
+                              <div className="text-lg font-bold text-slate-700">MATS Graduation</div>
+                              <div className="text-sm text-slate-600">Program benchmark: <strong>85%</strong></div>
+                            </div>
+                          </div>
+                          <p className="text-sm text-slate-700">
+                            As a Configuration II seminarian, your current stage benchmark is <strong>80%</strong>. The program-level graduation benchmark is <strong>85%</strong>. Scores between 80-84% indicate you are on track for your formation stage with room to grow toward the program standard.
                           </p>
                         </div>
                       </div>

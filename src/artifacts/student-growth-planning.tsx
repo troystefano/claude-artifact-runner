@@ -22,7 +22,9 @@ import {
   List,
   CalendarDays,
   Save,
-  Send
+  Send,
+  Sparkles,
+  ExternalLink
 } from 'lucide-react';
 
 // Mock intervention catalog
@@ -138,13 +140,119 @@ const interventionCatalog = [
     assignedBy: 'Optional enrichment',
     materials: 'Council documents (Latin/Greek with translations)',
     format: 'Reading'
+  },
+  // ── AI-Native Learning Supports ──
+  {
+    id: 'int_ai_001',
+    type: 'recommended',
+    title: 'AI Conversational Review: Hypostatic Union',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 0.5,
+    totalHours: 0.5,
+    description: 'Socratic dialogue with an AI tutor that probes your understanding of the hypostatic union and coaches pastoral articulation through adaptive follow-up questions.',
+    addresses: ['Pastoral Readiness (70%)', 'Communicative Clarity (65%)'],
+    assignedBy: 'AI Learning System',
+    materials: 'Interactive AI dialogue',
+    format: 'AI Conversational',
+    route: '/ai-conversational-review'
+  },
+  {
+    id: 'int_ai_002',
+    type: 'recommended',
+    title: 'Adaptive Flashcards: Christology',
+    category: 'AI-Powered Learning',
+    duration: 2,
+    hoursPerWeek: 1,
+    totalHours: 2,
+    description: 'Spaced repetition flashcard deck covering Chalcedonian Christology, heresies, councils, and pastoral articulation — adapts to your confidence level.',
+    addresses: ['Christological Foundations (62%)', 'Historical Context (58%)'],
+    assignedBy: 'AI Learning System',
+    materials: 'AI-generated flashcard deck',
+    format: 'AI Spaced Repetition',
+    route: '/ai-flashcards'
+  },
+  {
+    id: 'int_ai_003',
+    type: 'recommended',
+    title: 'Audio Briefing: Hypostatic Union Deep Dive',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 0.25,
+    totalHours: 0.25,
+    description: 'AI-generated audio review synthesizing Chalcedonian Christology with pastoral articulation coaching — listen during commute or prayer walk.',
+    addresses: ['Doctrinal Precision (78%)', 'Pastoral Articulation (65%)'],
+    assignedBy: 'AI Learning System',
+    materials: 'AI-generated audio (8 min)',
+    format: 'AI Audio Briefing',
+    route: '/ai-audio-briefing'
+  },
+  {
+    id: 'int_ai_004',
+    type: 'recommended',
+    title: 'Interactive Case Study: The Parking Lot Question',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 0.5,
+    totalHours: 0.5,
+    description: 'Branching pastoral scenario where a parishioner asks about the Incarnation. Navigate the conversation with real-time AI feedback on doctrinal precision and pastoral sensitivity.',
+    addresses: ['Pastoral Readiness (70%)', 'Audience Adaptation'],
+    assignedBy: 'AI Learning System',
+    materials: 'Interactive branching scenario',
+    format: 'AI Case Study',
+    route: '/ai-case-study'
+  },
+  {
+    id: 'int_ai_005',
+    type: 'optional',
+    title: 'Concept Map Explorer: Christological Doctrines',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 0.5,
+    totalHours: 0.5,
+    description: 'Interactive visual knowledge graph showing how doctrines, councils, heresies, and concepts interconnect — with assessment scores overlaid to highlight your gaps.',
+    addresses: ['Historical Context (58%)', 'Doctrinal Integration'],
+    assignedBy: 'AI Learning System',
+    materials: 'Interactive concept map',
+    format: 'AI Visual Explorer',
+    route: '/ai-concept-map'
+  },
+  {
+    id: 'int_ai_006',
+    type: 'optional',
+    title: 'Simulated Oral Exam: Christology Practice',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 0.5,
+    totalHours: 0.5,
+    description: 'Timed practice exam simulating the Cura Animarum format with AI evaluation against faculty-calibrated rubrics — builds exam confidence under realistic pressure.',
+    addresses: ['All Christology Dimensions', 'Exam Readiness'],
+    assignedBy: 'AI Learning System',
+    materials: 'Timed AI-evaluated prompts',
+    format: 'AI Oral Exam Sim',
+    route: '/ai-oral-exam'
+  },
+  {
+    id: 'int_ai_007',
+    type: 'recommended',
+    title: 'Voice Pastoral Encounter: Practice Teaching',
+    category: 'AI-Powered Learning',
+    duration: 1,
+    hoursPerWeek: 1,
+    totalHours: 1,
+    description: 'Live voice conversation with AI-simulated audience members across 8 pastoral scenarios. Practice explaining theology to specific audiences — parish groups, campus ministry, RCIA — and receive formative assessment on doctrinal accuracy, pastoral sensitivity, and audience adaptation.',
+    addresses: ['Pastoral Readiness (70%)', 'Communicative Clarity (65%)', 'Audience Adaptation'],
+    assignedBy: 'AI Learning System',
+    materials: 'Real-time voice AI with 8 scenario options',
+    format: 'AI Voice Encounter',
+    route: '/ai-pastoral-encounter'
   }
 ];
 
 export default function StudentGrowthPlanning() {
   const navigate = useNavigate();
   const [selectedInterventions, setSelectedInterventions] = useState<string[]>([]);
-  const [filterType, setFilterType] = useState<'all' | 'required' | 'recommended' | 'optional'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'required' | 'recommended' | 'optional' | 'ai-powered'>('all');
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -169,7 +277,9 @@ export default function StudentGrowthPlanning() {
 
   const filteredInterventions = filterType === 'all'
     ? interventionCatalog
-    : interventionCatalog.filter(i => i.type === filterType);
+    : filterType === 'ai-powered'
+      ? interventionCatalog.filter(i => i.category === 'AI-Powered Learning')
+      : interventionCatalog.filter(i => i.type === filterType);
 
   const selectedInterventionData = interventionCatalog.filter(i =>
     selectedInterventions.includes(i.id)
@@ -200,7 +310,8 @@ export default function StudentGrowthPlanning() {
     return '⚪';
   };
 
-  const getTypeColor = (type: string) => {
+  const getTypeColor = (type: string, category?: string) => {
+    if (category === 'AI-Powered Learning') return { bg: 'bg-gradient-to-br from-indigo-50 to-purple-50', border: 'border-indigo-300', text: 'text-indigo-700', badge: 'bg-gradient-to-r from-indigo-600 to-purple-600' };
     if (type === 'required') return { bg: 'bg-red-50', border: 'border-red-300', text: 'text-red-700', badge: 'bg-red-600' };
     if (type === 'recommended') return { bg: 'bg-amber-50', border: 'border-amber-300', text: 'text-amber-700', badge: 'bg-amber-600' };
     return { bg: 'bg-slate-50', border: 'border-slate-300', text: 'text-slate-700', badge: 'bg-slate-600' };
@@ -300,14 +411,24 @@ export default function StudentGrowthPlanning() {
                     onClick={() => setFilterType('optional')}
                     className="text-sm"
                   >
-                    ⚪ Optional ({interventionCatalog.filter(i => i.type === 'optional').length})
+                    ⚪ Optional ({interventionCatalog.filter(i => i.type === 'optional' && i.category !== 'AI-Powered Learning').length})
+                  </Button>
+                  <Button
+                    variant={filterType === 'ai-powered' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setFilterType('ai-powered')}
+                    className="text-sm bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200 hover:from-indigo-100 hover:to-purple-100"
+                  >
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    AI-Powered ({interventionCatalog.filter(i => i.category === 'AI-Powered Learning').length})
                   </Button>
                 </div>
 
                 {/* Intervention Cards */}
                 <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
                   {filteredInterventions.map((intervention) => {
-                    const typeColors = getTypeColor(intervention.type);
+                    const isAI = intervention.category === 'AI-Powered Learning';
+                    const typeColors = getTypeColor(intervention.type, intervention.category);
                     const isAdded = selectedInterventions.includes(intervention.id);
 
                     return (
@@ -315,7 +436,7 @@ export default function StudentGrowthPlanning() {
                         <CardHeader className="pb-3">
                           <div className="flex items-start justify-between">
                             <Badge className={`${typeColors.badge} text-white text-xs px-2 py-1`}>
-                              {getTypeIcon(intervention.type)} {intervention.type.toUpperCase()}
+                              {isAI ? <><Sparkles className="h-3 w-3 mr-1 inline" />AI-POWERED</> : <>{getTypeIcon(intervention.type)} {intervention.type.toUpperCase()}</>}
                             </Badge>
                             {isAdded && (
                               <Badge className="bg-green-600 text-white text-xs">
@@ -355,24 +476,35 @@ export default function StudentGrowthPlanning() {
                             </p>
                           </div>
 
-                          <Button
-                            className="w-full"
-                            variant={isAdded ? 'secondary' : 'default'}
-                            onClick={() => isAdded ? removeFromCart(intervention.id) : addToCart(intervention.id)}
-                            disabled={isAdded && intervention.type === 'required'}
-                          >
-                            {isAdded ? (
-                              <>
-                                <X className="h-4 w-4 mr-2" />
-                                Remove from Plan
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="h-4 w-4 mr-2" />
-                                Add to Plan
-                              </>
+                          <div className={`flex gap-2 ${isAI ? 'flex-col' : ''}`}>
+                            {isAI && (intervention as any).route && (
+                              <Button
+                                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
+                                onClick={() => navigate((intervention as any).route)}
+                              >
+                                <ExternalLink className="h-4 w-4 mr-2" />
+                                Try Now
+                              </Button>
                             )}
-                          </Button>
+                            <Button
+                              className="w-full"
+                              variant={isAdded ? 'secondary' : isAI ? 'outline' : 'default'}
+                              onClick={() => isAdded ? removeFromCart(intervention.id) : addToCart(intervention.id)}
+                              disabled={isAdded && intervention.type === 'required'}
+                            >
+                              {isAdded ? (
+                                <>
+                                  <X className="h-4 w-4 mr-2" />
+                                  Remove from Plan
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="h-4 w-4 mr-2" />
+                                  Add to Plan
+                                </>
+                              )}
+                            </Button>
+                          </div>
                         </CardContent>
                       </Card>
                     );
@@ -539,14 +671,15 @@ export default function StudentGrowthPlanning() {
                     {viewMode === 'list' ? (
                       <>
                         {selectedInterventionData.map((intervention) => {
-                          const typeColors = getTypeColor(intervention.type);
+                          const isAI = intervention.category === 'AI-Powered Learning';
+                          const typeColors = getTypeColor(intervention.type, intervention.category);
                           return (
                             <div key={intervention.id} className={`p-5 rounded-lg border-2 ${typeColors.border} ${typeColors.bg}`}>
                               <div className="flex items-start justify-between mb-3">
                                 <div className="flex-1">
                                   <div className="flex items-center gap-2 mb-2">
                                     <Badge className={`${typeColors.badge} text-white text-xs`}>
-                                      {getTypeIcon(intervention.type)} {intervention.type.toUpperCase()}
+                                      {isAI ? <><Sparkles className="h-3 w-3 mr-1 inline" />AI-POWERED</> : <>{getTypeIcon(intervention.type)} {intervention.type.toUpperCase()}</>}
                                     </Badge>
                                     <Badge variant="outline" className="text-xs">
                                       {intervention.format}
@@ -557,16 +690,28 @@ export default function StudentGrowthPlanning() {
                                     {intervention.duration} weeks • {intervention.hoursPerWeek} hrs/week • {intervention.totalHours} total hrs
                                   </p>
                                 </div>
-                                {intervention.type !== 'required' && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => removeFromCart(intervention.id)}
-                                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Button>
-                                )}
+                                <div className="flex items-center gap-1">
+                                  {isAI && (intervention as any).route && (
+                                    <Button
+                                      size="sm"
+                                      onClick={() => navigate((intervention as any).route)}
+                                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs"
+                                    >
+                                      <ExternalLink className="h-3 w-3 mr-1" />
+                                      Launch
+                                    </Button>
+                                  )}
+                                  {intervention.type !== 'required' && (
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => removeFromCart(intervention.id)}
+                                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
                               <Progress value={0} className="h-2" />
                             </div>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AICompanionCard } from '@/components/AICompanionCard';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -95,6 +96,17 @@ export default function FacultyDashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* AI Formation Companion */}
+        <AICompanionCard
+          greeting="Good morning, Dr. Chen. You have 3 submissions awaiting review for the Christology assessment."
+          accentColor="from-purple-50 via-indigo-50 to-blue-50"
+          insights={[
+            { text: 'David Rodriguez\'s scores show a consistent pattern: Content (72%) significantly exceeds Communication (66%) across 3 assessments — this may indicate a linguistic rather than conceptual gap. Consider reviewing native language data before scoring.', type: 'insight' },
+            { text: '35% of Configuration I students are struggling with the person/nature distinction in Trinitarian theology — concentrated among students who used the older textbook.', type: 'insight' },
+            { text: 'Your AI agreement rate is 94% — your rubric calibration is among the strongest in the department.', type: 'encouragement' },
+          ]}
+        />
+
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-4 mb-8">
           <Card className="cursor-pointer hover:shadow-lg transition-shadow border-2 border-purple-200 bg-gradient-to-br from-white to-purple-50">
@@ -226,15 +238,13 @@ export default function FacultyDashboard() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <CardTitle className="text-lg">{assessment.title}</CardTitle>
-                      <CardDescription className="mt-2">
-                        <div className="flex items-center gap-4">
-                          <Badge variant="secondary">{assessment.cohort}</Badge>
-                          <span className="flex items-center gap-1 text-sm">
-                            <Clock className="h-4 w-4" />
-                            Due: {new Date(assessment.dueDate).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </CardDescription>
+                      <div className="flex items-center gap-4 mt-2">
+                        <Badge variant="secondary">{assessment.cohort}</Badge>
+                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <Clock className="h-4 w-4" />
+                          Due: {new Date(assessment.dueDate).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
                     {assessment.status === 'active' ? (
                       <Badge className="bg-blue-100 text-blue-800 border-blue-200">
